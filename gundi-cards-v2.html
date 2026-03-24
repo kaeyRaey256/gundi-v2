@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>GUNDI CARDS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS & THEME
+   ============================================================ */
+:root {
+  /* Pearl Edition – Turquoise */
+  --pearl-primary: #1AABAA;
+  --pearl-dark: #0D7A79;
+  --pearl-light: #4DD4D3;
+  --pearl-pale: #B2ECEB;
+  --pearl-glow: rgba(26,171,170,0.3);
+  --pearl-highlight: rgba(26,171,170,0.18);
+
+  /* Safari Edition – Amber/Savanna */
+  --safari-primary: #E8882A;
+  --safari-dark: #B86518;
+  --safari-light: #F5A855;
+  --safari-pale: #FAD9A8;
+  --safari-glow: rgba(232,136,42,0.3);
+  --safari-highlight: rgba(232,136,42,0.18);
+
+  /* Folk Edition – Magenta/Spirit */
+  --folk-primary: #C2449F;
+  --folk-dark: #8E2E72;
+  --folk-light: #E070C0;
+  --folk-pale: #F0B8E0;
+  --folk-glow: rgba(194,68,159,0.3);
+  --folk-highlight: rgba(194,68,159,0.18);
+
+  /* Gold accent */
+  --gold: #E8B84B;
+  --gold-dark: #C99A2E;
+
+  /* Difficulty */
+  --diff-easy: #4CAF50;
+  --diff-medium: #FF9800;
+  --diff-hard: #F44336;
+}
+
+/* DARK THEME */
+[data-theme="dark"] {
+  --bg: #111E1E;
+  --bg-card: #1A2E2E;
+  --bg-card2: #1F3535;
+  --bg-raised: #243E3E;
+  --bg-overlay: rgba(10,20,20,0.9);
+  --border: rgba(255,255,255,0.08);
+  --border-accent: rgba(26,171,170,0.3);
+  --text: #F0F7F7;
+  --text-muted: rgba(240,247,247,0.55);
+  --text-dim: rgba(240,247,247,0.3);
+  --ink: #111E1E;
+  --shadow: rgba(0,0,0,0.5);
+}
+
+/* LIGHT THEME */
+[data-theme="light"] {
+  --bg: #F0F9F9;
+  --bg-card: #FFFFFF;
+  --bg-card2: #EAF6F6;
+  --bg-raised: #D8EFEF;
+  --bg-overlay: rgba(240,249,249,0.95);
+  --border: rgba(0,60,60,0.1);
+  --border-accent: rgba(26,171,170,0.4);
+  --text: #0D2E2E;
+  --text-muted: rgba(13,46,46,0.6);
+  --text-dim: rgba(13,46,46,0.35);
+  --ink: #F0F9F9;
+  --shadow: rgba(0,0,0,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ============================================================
+   GLOBAL PATTERN BACKGROUND
+   ============================================================ */
+.global-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.05;
+  transition: opacity 0.3s;
+}
+[data-theme="light"] .global-bg { opacity: 0.06; }
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+.screen { display:none; min-height:100vh; position:relative; z-index:1; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ============================================================
+   HEADER BAR
+   ============================================================ */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(10px);
+}
+.top-bar-title { font-family:'Playfair Display',serif; font-size:1.25rem; color:var(--text); }
+.btn-icon {
+  background: var(--bg-raised); border: 1px solid var(--border);
+  color: var(--text); width:38px; height:38px; border-radius:10px;
+  cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center;
+  transition: all 0.2s; flex-shrink:0;
+}
+.btn-icon:hover { background: var(--border-accent); }
+.top-bar-actions { display:flex; gap:0.5rem; }
+
+/* ============================================================
+   SPLASH SCREEN
+   ============================================================ */
+#splash {
+  align-items: center; justify-content: center;
+  text-align: center; padding: 2rem 1.5rem;
+  overflow: hidden; position: relative;
+}
+
+.splash-glow {
+  position: absolute; width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--pearl-glow) 0%, transparent 65%);
+  top: 50%; left: 50%; transform: translate(-50%,-60%);
+  pointer-events: none;
+}
+
+.splash-logo-wrap { position: relative; z-index: 2; margin-bottom: 0.5rem; }
+
+.splash-emblem {
+  width: 80px; height: 80px; margin: 0 auto 1rem;
+  animation: emblemPop 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+.gundi-wordmark {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 13vw, 6.5rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--pearl-light) 0%, var(--pearl-primary) 50%, var(--pearl-dark) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 4px 20px var(--pearl-glow));
+  line-height: 1;
+  animation: titlePop 0.8s 0.1s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+.gundi-sub {
+  font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--gold); font-weight: 700; margin-top: 0.3rem;
+  animation: fadeUp 0.6s 0.4s both;
+}
+
+.splash-divider {
+  width: 100px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 1.2rem auto; animation: fadeUp 0.6s 0.5s both;
+}
+
+.splash-tagline {
+  color: var(--text-muted); font-size: 0.9rem; max-width: 320px;
+  margin: 0 auto 2rem; line-height: 1.7;
+  animation: fadeUp 0.6s 0.6s both;
+}
+
+.edition-picker {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  width: 100%; max-width: 380px; margin: 0 auto 1.5rem;
+  animation: fadeUp 0.6s 0.7s both;
+}
+
+.edition-card {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 16px; cursor: pointer;
+  transition: all 0.25s; text-align: left;
+  position: relative; overflow: hidden;
+}
+.edition-card::before {
+  content: ''; position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.25s;
+}
+.edition-card.pearl::before { background: linear-gradient(135deg, var(--pearl-highlight), transparent 70%); }
+.edition-card.safari::before { background: linear-gradient(135deg, var(--safari-highlight), transparent 70%); }
+.edition-card.folk::before { background: linear-gradient(135deg, var(--folk-highlight), transparent 70%); }
+.edition-card:hover::before { opacity: 1; }
+.edition-card.pearl:hover { border-color: var(--pearl-primary); }
+.edition-card.safari:hover { border-color: var(--safari-primary); }
+.edition-card.folk:hover { border-color: var(--folk-primary); }
+
+.edition-icon { font-size: 2rem; flex-shrink: 0; position: relative; z-index:1; }
+.edition-info { flex: 1; position: relative; z-index:1; }
+.edition-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; font-weight: 700; margin-bottom: 0.15rem;
+}
+.edition-card.pearl .edition-name { color: var(--pearl-light); }
+.edition-card.safari .edition-name { color: var(--safari-light); }
+.edition-card.folk .edition-name { color: var(--folk-light); }
+.edition-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; }
+.edition-arrow { font-size: 1.2rem; color: var(--text-dim); position: relative; z-index:1; }
+
+.splash-footer-links {
+  display: flex; gap: 1.5rem; justify-content: center;
+  animation: fadeUp 0.6s 1s both;
+}
+.splash-link {
+  background: none; border: none; color: var(--text-muted);
+  font-size: 0.8rem; cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-weight: 700; letter-spacing: 0.05em; text-decoration: underline;
+  text-underline-offset: 3px; transition: color 0.2s;
+}
+.splash-link:hover { color: var(--gold); }
+
+.theme-toggle {
+  position: fixed; top: 1rem; right: 1rem; z-index: 200;
+  background: var(--bg-card); border: 1px solid var(--border);
+  width: 40px; height: 40px; border-radius: 50%;
+  cursor: pointer; font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px var(--shadow); transition: all 0.2s;
+}
+.theme-toggle:hover { transform: scale(1.1); }
+
+/* ============================================================
+   SETUP SCREEN
+   ============================================================ */
+#setup { overflow-y: auto; }
+.setup-inner {
+  padding: 1.5rem; max-width: 480px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+
+.setup-edition-badge {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 14px; border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.setup-edition-icon { font-size: 1.8rem; }
+.setup-edition-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-muted); font-weight: 700; }
+.setup-edition-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+
+.setup-section {
+  background: var(--bg-card); border-radius: 16px;
+  border: 1px solid var(--border); padding: 1.25rem; overflow: hidden;
+}
+.setup-section-label {
+  font-size: 0.65rem; font-weight: 800; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem;
+}
+
+.team-row {
+  display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.6rem;
+}
+.team-color-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.team-input {
+  flex: 1; background: var(--bg-raised); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.65rem 0.9rem;
+  color: var(--text); font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s;
+}
+.team-input:focus { border-color: var(--pearl-primary); }
+.team-input::placeholder { color: var(--text-dim); }
+.btn-remove-team {
+  background: none; border: 1px solid var(--border); color: var(--text-muted);
+  width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+  flex-shrink: 0; transition: all 0.2s; display:flex; align-items:center; justify-content:center;
+}
+.btn-remove-team:hover { border-color: #F44336; color: #F44336; background: rgba(244,67,54,0.1); }
+.btn-add-team {
+  width: 100%; padding: 0.6rem; background: var(--bg-raised);
+  border: 1px dashed var(--border-accent); border-radius: 10px;
+  color: var(--text-muted); font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-add-team:hover { color: var(--text); background: var(--bg-card2); }
+
+.option-grid { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.option-pill {
+  padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer;
+  font-weight: 700; font-size: 0.82rem; transition: all 0.2s;
+  border: 1.5px solid var(--border); background: var(--bg-raised); color: var(--text-muted);
+}
+.option-pill.selected { border-color: var(--active-color, var(--pearl-primary)); background: var(--active-bg, var(--pearl-highlight)); color: var(--text); }
+.option-pill.diff-easy.selected { --active-color: var(--diff-easy); --active-bg: rgba(76,175,80,0.15); }
+.option-pill.diff-medium.selected { --active-color: var(--diff-medium); --active-bg: rgba(255,152,0,0.15); }
+.option-pill.diff-hard.selected { --active-color: var(--diff-hard); --active-bg: rgba(244,67,54,0.15); }
+
+.diff-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem; line-height: 1.4; }
+
+.btn-start {
+  width: 100%; padding: 1rem; border: none; border-radius: 14px;
+  font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.05rem;
+  cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase;
+  position: relative; overflow: hidden; transition: all 0.25s;
+  box-shadow: 0 8px 30px var(--shadow);
+}
+.btn-start.pearl { background: linear-gradient(135deg, var(--pearl-light), var(--pearl-dark)); color: white; }
+.btn-start.safari { background: linear-gradient(135deg, var(--safari-light), var(--safari-dark)); color: white; }
+.btn-start.folk { background: linear-gradient(135deg, var(--folk-light), var(--folk-dark)); color: white; }
+.btn-start:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn-start:active { transform: translateY(0); }
+
+/* ============================================================
+   HOW TO PLAY
+   ============================================================ */
+#howto { overflow-y: auto; }
+.howto-inner { padding: 1.5rem; max-width: 480px; margin: 0 auto; }
+.howto-hero {
+  text-align: center; padding: 1.5rem 1rem; margin-bottom: 1.5rem;
+  background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border);
+}
+.howto-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--text); margin-bottom: 0.3rem; }
+.howto-steps { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1.5rem; }
+.step-card {
+  display: flex; gap: 1rem; align-items: flex-start;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1rem 1.1rem;
+}
+.step-badge {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 0.85rem; color: white;
+  background: linear-gradient(135deg, var(--pearl-light), var(--pearl-dark));
+}
+.step-body strong { color: var(--gold); }
+.step-body { font-size: 0.88rem; line-height: 1.55; color: var(--text-muted); }
+
+.tip-box {
+  background: var(--bg-card); border: 1px solid rgba(232,184,75,0.3);
+  border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1.5rem;
+}
+.tip-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); font-weight: 700; margin-bottom: 0.4rem; }
+.tip-body { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+.tip-highlight { background: rgba(232,184,75,0.2); color: var(--gold); padding: 0.1em 0.4em; border-radius: 4px; font-weight: 700; }
+
+.btn-back-play {
+  width: 100%; padding: 1rem; border: none; border-radius: 14px;
+  background: linear-gradient(135deg, var(--pearl-light), var(--pearl-dark));
+  color: white; font-family: 'Nunito', sans-serif; font-weight: 900;
+  font-size: 1rem; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase;
+  transition: all 0.2s;
+}
+.btn-back-play:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+#game { overflow: hidden; }
+.game-layout { display: flex; flex-direction: column; height: 100vh; }
+
+.game-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  background: var(--bg-card); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.game-header-center { text-align: center; }
+.game-edition-pill {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.65rem;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.game-edition-pill.pearl { background: var(--pearl-highlight); color: var(--pearl-light); }
+.game-edition-pill.safari { background: var(--safari-highlight); color: var(--safari-light); }
+.game-edition-pill.folk { background: var(--folk-highlight); color: var(--folk-light); }
+.game-card-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+.score-bar {
+  display: flex; overflow-x: auto; gap: 0.5rem;
+  padding: 0.6rem 1rem; flex-shrink: 0;
+  background: var(--bg-card2); border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.score-bar::-webkit-scrollbar { display: none; }
+.score-chip {
+  flex-shrink: 0; display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.35rem 0.75rem; border-radius: 50px;
+  border: 1.5px solid var(--border); background: var(--bg-card);
+  transition: all 0.3s; min-width: 0;
+}
+.score-chip.active { border-width: 2px; }
+.score-chip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.score-chip-name { font-size: 0.75rem; font-weight: 700; white-space: nowrap; color: var(--text-muted); max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.score-chip.active .score-chip-name { color: var(--text); }
+.score-chip-pts { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--text); }
+
+/* Play area */
+.play-zone { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; align-items: center; }
+
+.turn-header { text-align: center; width: 100%; max-width: 420px; }
+.turn-who { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--text-dim); font-weight: 700; }
+.turn-team-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--text); }
+
+/* Timer */
+.timer-ring-wrap {
+  position: relative; width: 84px; height: 84px; flex-shrink: 0;
+}
+.timer-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: var(--border); stroke-width: 5; }
+.timer-fill {
+  fill: none; stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: 232; stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear, stroke 0.4s;
+}
+.timer-inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.timer-digits {
+  font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--text);
+  transition: color 0.3s;
+}
+.timer-ring-wrap.warn .timer-fill { stroke: #F44336; }
+.timer-ring-wrap.warn .timer-digits { color: #F44336; animation: pulseRed 0.5s infinite; }
+
+@keyframes pulseRed { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* Card */
+.game-card {
+  width: 100%; max-width: 420px;
+  background: var(--bg-card); border-radius: 20px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 16px 48px var(--shadow);
+  animation: cardSlideIn 0.4s cubic-bezier(0.34,1.4,0.64,1);
+  position: relative;
+}
+
+@keyframes cardSlideIn { from{opacity:0;transform:translateY(16px) scale(0.96)} to{opacity:1;transform:none} }
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1rem 0.6rem; border-bottom: 1px solid var(--border);
+}
+.card-round-tag {
+  font-size: 0.65rem; font-weight: 800; letter-spacing: 0.15em;
+  text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 20px;
+}
+.pearl .card-round-tag { background: var(--pearl-highlight); color: var(--pearl-light); }
+.safari .card-round-tag { background: var(--safari-highlight); color: var(--safari-light); }
+.folk .card-round-tag { background: var(--folk-highlight); color: var(--folk-light); }
+.card-diff-tag {
+  font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.15rem 0.5rem; border-radius: 20px;
+}
+.diff-tag-easy { background: rgba(76,175,80,0.15); color: var(--diff-easy); }
+.diff-tag-medium { background: rgba(255,152,0,0.15); color: var(--diff-medium); }
+.diff-tag-hard { background: rgba(244,67,54,0.15); color: var(--diff-hard); }
+
+.words-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.4rem; padding: 0.75rem;
+}
+
+.word-tile {
+  display: flex; align-items: flex-start; gap: 0.4rem;
+  padding: 0.55rem 0.6rem; border-radius: 10px;
+  background: var(--bg-raised); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.18s; position: relative; overflow: hidden;
+  min-height: 40px;
+}
+.word-tile:active { transform: scale(0.96); }
+.word-tile.guessed {
+  background: rgba(76,175,80,0.1); border-color: rgba(76,175,80,0.35);
+}
+.word-tile.skipped {
+  background: rgba(244,67,54,0.06); border-color: rgba(244,67,54,0.2); opacity: 0.5;
+}
+.word-tile-num {
+  font-size: 0.58rem; font-weight: 800; color: var(--gold);
+  opacity: 0.8; flex-shrink: 0; padding-top: 1px; min-width: 14px;
+}
+.word-tile-text {
+  font-size: 0.82rem; font-weight: 600; line-height: 1.25; color: var(--text);
+}
+.word-tile.guessed .word-tile-text { text-decoration: line-through; color: #4CAF50; }
+.word-tile.skipped .word-tile-text { text-decoration: line-through; }
+.word-tile-check {
+  position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.85rem; opacity: 0; transition: opacity 0.2s;
+}
+.word-tile.guessed .word-tile-check { opacity: 1; }
+
+/* HIGHLIGHTED (bold) word tile */
+.word-tile.bold-word {
+  border-color: var(--gold-dark); background: rgba(232,184,75,0.08);
+}
+.word-tile.bold-word .word-tile-text { font-weight: 800; color: var(--gold); }
+.word-tile.bold-word.guessed { background: rgba(76,175,80,0.12); border-color: rgba(76,175,80,0.4); }
+.word-tile.bold-word.guessed .word-tile-text { color: #4CAF50; }
+.bold-star { font-size: 0.55rem; color: var(--gold); vertical-align: super; margin-left: 1px; }
+
+.card-actions {
+  display: flex; gap: 0.6rem; padding: 0.7rem 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.btn-end { flex: 1; padding: 0.75rem; border-radius: 10px; cursor: pointer; font-family:'Nunito',sans-serif; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; border: 1.5px solid var(--border); background: var(--bg-raised); color: var(--text-muted); }
+.btn-end:hover { background: var(--bg-card2); color: var(--text); }
+.btn-next { flex: 2; padding: 0.75rem; border-radius: 10px; cursor: pointer; font-family:'Nunito',sans-serif; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; border: none; color: white; }
+.btn-next.pearl { background: linear-gradient(135deg, var(--pearl-light), var(--pearl-dark)); }
+.btn-next.safari { background: linear-gradient(135deg, var(--safari-light), var(--safari-dark)); }
+.btn-next.folk { background: linear-gradient(135deg, var(--folk-light), var(--folk-dark)); }
+.btn-next:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+/* Waiting overlay */
+.waiting-pane {
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1; padding: 2rem; text-align: center; gap: 1rem;
+}
+.waiting-pane.visible { display: flex; }
+
+.waiting-emoji { font-size: 3.5rem; animation: bounce 1.5s ease-in-out infinite; }
+.waiting-title { font-family:'Playfair Display',serif; font-size: 1.8rem; color: var(--text); }
+.waiting-sub { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; max-width: 300px; }
+
+.score-bubble {
+  background: var(--bg-card); border-radius: 16px; padding: 0.9rem 2rem;
+  border: 1px solid var(--border);
+}
+.score-bubble-num { font-family:'Playfair Display',serif; font-size: 2.8rem; color: var(--text); line-height: 1; }
+.score-bubble-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+
+.btn-begin {
+  padding: 0.9rem 2.5rem; border: none; border-radius: 50px; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1rem;
+  text-transform: uppercase; letter-spacing: 0.08em; color: white;
+  transition: all 0.2s; box-shadow: 0 8px 24px var(--shadow);
+}
+.btn-begin.pearl { background: linear-gradient(135deg, var(--pearl-light), var(--pearl-dark)); }
+.btn-begin.safari { background: linear-gradient(135deg, var(--safari-light), var(--safari-dark)); }
+.btn-begin.folk { background: linear-gradient(135deg, var(--folk-light), var(--folk-dark)); }
+.btn-begin:hover { transform: translateY(-3px); filter: brightness(1.1); }
+
+/* ============================================================
+   RESULTS SCREEN
+   ============================================================ */
+#results { overflow-y: auto; }
+.results-inner { padding: 2rem 1.5rem; max-width: 480px; margin: 0 auto; }
+
+.results-winner-card {
+  background: var(--bg-card); border-radius: 20px; padding: 2rem;
+  border: 1px solid var(--border); text-align: center; margin-bottom: 1rem;
+  position: relative; overflow: hidden;
+}
+.winner-glow-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, var(--pearl-glow) 0%, transparent 60%);
+  pointer-events: none;
+}
+.winner-trophy { font-size: 3.5rem; margin-bottom: 0.5rem; }
+.winner-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.25em; color: var(--gold); font-weight: 700; }
+.winner-team-name { font-family:'Playfair Display',serif; font-size: 2rem; color: var(--text); margin: 0.25rem 0; }
+.winner-title-tag {
+  display: inline-block; padding: 0.35rem 1rem; border-radius: 50px;
+  background: var(--gold); color: var(--ink); font-weight: 900; font-size: 0.78rem;
+  letter-spacing: 0.05em; margin-top: 0.3rem;
+}
+
+.results-podium { list-style: none; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.podium-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.7rem 1rem; background: var(--bg-card); border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.podium-item.gold { border-color: rgba(232,184,75,0.4); background: rgba(232,184,75,0.06); }
+.podium-rank { font-size: 1.3rem; width: 28px; flex-shrink: 0; }
+.podium-name { flex: 1; font-weight: 700; }
+.podium-score { font-family:'Playfair Display',serif; font-size: 1.4rem; color: var(--text); }
+
+.results-actions { display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.5rem; }
+.btn-results { padding: 0.9rem; border-radius: 14px; cursor: pointer; font-family:'Nunito',sans-serif; font-weight: 800; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; }
+.btn-results.primary.pearl { background: linear-gradient(135deg,var(--pearl-light),var(--pearl-dark)); border: none; color: white; }
+.btn-results.primary.safari { background: linear-gradient(135deg,var(--safari-light),var(--safari-dark)); border: none; color: white; }
+.btn-results.primary.folk { background: linear-gradient(135deg,var(--folk-light),var(--folk-dark)); border: none; color: white; }
+.btn-results.secondary { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-muted); }
+.btn-results:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+.leaderboard-invite {
+  background: var(--bg-card); border: 1px solid rgba(232,184,75,0.3); border-radius: 16px; padding: 1.1rem;
+  display: flex; gap: 0.75rem; align-items: flex-start;
+}
+.lb-invite-icon { font-size: 1.8rem; flex-shrink: 0; }
+.lb-invite-title { font-weight: 800; font-size: 0.9rem; color: var(--gold); margin-bottom: 0.2rem; }
+.lb-invite-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+.btn-lb-submit { margin-top: 0.5rem; padding: 0.45rem 1rem; border-radius: 20px; background: var(--gold); border: none; color: var(--ink); font-weight: 800; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; }
+.btn-lb-submit:hover { filter: brightness(1.1); transform: scale(1.03); }
+
+/* ============================================================
+   LEADERBOARD SCREEN
+   ============================================================ */
+#leaderboard { overflow-y: auto; }
+.lb-inner { padding: 1.5rem; max-width: 480px; margin: 0 auto; }
+
+.lb-hero { text-align: center; margin-bottom: 1.5rem; }
+.lb-title { font-family:'Playfair Display',serif; font-size: 1.8rem; color: var(--text); }
+.lb-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+.lb-filter { display: flex; gap: 0.4rem; margin-bottom: 1rem; overflow-x: auto; scrollbar-width: none; }
+.lb-filter::-webkit-scrollbar { display: none; }
+.lb-filter-pill {
+  flex-shrink: 0; padding: 0.35rem 0.85rem; border-radius: 50px;
+  border: 1.5px solid var(--border); background: var(--bg-card);
+  color: var(--text-muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  transition: all 0.2s;
+}
+.lb-filter-pill.active { border-color: var(--gold); background: rgba(232,184,75,0.1); color: var(--gold); }
+
+.lb-table { display: flex; flex-direction: column; gap: 0.5rem; }
+.lb-row {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.75rem 1rem; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; transition: all 0.2s;
+}
+.lb-row:hover { border-color: var(--gold); transform: translateX(3px); }
+.lb-row.top-1 { border-color: rgba(232,184,75,0.5); background: rgba(232,184,75,0.05); }
+.lb-row.top-2 { border-color: rgba(192,192,192,0.4); }
+.lb-row.top-3 { border-color: rgba(205,127,50,0.4); }
+.lb-pos { font-family:'Playfair Display',serif; font-size: 1.2rem; width: 28px; color: var(--text-dim); flex-shrink: 0; text-align: center; }
+.lb-pos.medal { font-size: 1.3rem; }
+.lb-team-info { flex: 1; min-width: 0; }
+.lb-team-name { font-weight: 800; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-team-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 1px; }
+.lb-edition-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+.lb-score-col { text-align: right; flex-shrink: 0; }
+.lb-score-big { font-family:'Playfair Display',serif; font-size: 1.4rem; color: var(--text); }
+.lb-score-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); font-weight: 700; }
+
+.lb-challenge-banner {
+  margin-top: 1.25rem; background: var(--bg-card); border-radius: 16px;
+  padding: 1.1rem; border: 1px solid rgba(232,184,75,0.3);
+  text-align: center;
+}
+.lb-challenge-title { font-family:'Playfair Display',serif; font-size: 1.1rem; color: var(--gold); margin-bottom: 0.25rem; }
+.lb-challenge-sub { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+.btn-share-lb {
+  margin-top: 0.75rem; padding: 0.6rem 1.5rem; border: none; border-radius: 50px;
+  background: var(--gold); color: var(--ink); font-weight: 900; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em;
+}
+.btn-share-lb:hover { filter: brightness(1.1); transform: scale(1.03); }
+
+.lb-empty { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+.lb-empty-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+.lb-empty-text { font-size: 0.88rem; line-height: 1.6; }
+
+/* ============================================================
+   MODAL – Submit to Leaderboard
+   ============================================================ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 300;
+  background: var(--bg-overlay); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center; padding: 1.5rem;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  background: var(--bg-card); border-radius: 20px; padding: 1.75rem;
+  width: 100%; max-width: 380px; border: 1px solid var(--border);
+  box-shadow: 0 24px 64px var(--shadow);
+  animation: modalPop 0.35s cubic-bezier(0.34,1.4,0.64,1);
+}
+@keyframes modalPop { from{opacity:0;transform:scale(0.88)} to{opacity:1;transform:none} }
+.modal-title { font-family:'Playfair Display',serif; font-size: 1.4rem; color: var(--text); margin-bottom: 0.25rem; }
+.modal-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5; }
+.modal-input {
+  width: 100%; background: var(--bg-raised); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.75rem 1rem; color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 0.9rem; outline: none;
+  margin-bottom: 0.75rem; transition: border-color 0.2s;
+}
+.modal-input:focus { border-color: var(--gold); }
+.modal-actions { display: flex; gap: 0.6rem; margin-top: 0.25rem; }
+.btn-modal { flex: 1; padding: 0.75rem; border-radius: 10px; cursor: pointer; font-family:'Nunito',sans-serif; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; }
+.btn-modal.cancel { background: var(--bg-raised); border: 1px solid var(--border); color: var(--text-muted); }
+.btn-modal.confirm { background: var(--gold); border: none; color: var(--ink); }
+.btn-modal:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+.confetti-particle {
+  position: fixed; pointer-events: none; z-index: 999;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.progress-bar-wrap { height: 3px; background: var(--border); flex-shrink: 0; }
+.progress-bar-fill { height: 100%; transition: width 0.5s ease; }
+.progress-bar-fill.pearl { background: var(--pearl-primary); }
+.progress-bar-fill.safari { background: var(--safari-primary); }
+.progress-bar-fill.folk { background: var(--folk-primary); }
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes titlePop { from{opacity:0;transform:scale(0.8) translateY(20px)} to{opacity:1;transform:none} }
+@keyframes emblemPop { from{opacity:0;transform:scale(0.6) rotate(-15deg)} to{opacity:1;transform:none} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.sep { height: 1px; background: var(--border); margin: 0.5rem 0; }
+.text-gold { color: var(--gold); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Theme Toggle -->
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+
+<!-- Global background pattern -->
+<svg class="global-bg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="gPat" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+      <polygon points="30,3 57,18 57,42 30,57 3,42 3,18" fill="none" stroke="#1AABAA" stroke-width="1.2"/>
+      <polygon points="30,13 47,23 47,37 30,47 13,37 13,23" fill="none" stroke="#E8B84B" stroke-width="0.7"/>
+      <circle cx="30" cy="30" r="3" fill="#1AABAA" opacity="0.6"/>
+      <circle cx="0" cy="0" r="2" fill="#E8B84B"/>
+      <circle cx="60" cy="0" r="2" fill="#E8B84B"/>
+      <circle cx="0" cy="60" r="2" fill="#E8B84B"/>
+      <circle cx="60" cy="60" r="2" fill="#E8B84B"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="400" fill="url(#gPat)"/>
+</svg>
+
+<!-- ============================================================
+     SPLASH
+     ============================================================ -->
+<div id="splash" class="screen active">
+  <div class="splash-glow"></div>
+
+  <!-- Top border stripe -->
+  <div style="height:4px;background:linear-gradient(90deg,var(--pearl-dark),var(--pearl-light),var(--gold),var(--safari-light),var(--folk-light));flex-shrink:0;"></div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;overflow-y:auto;">
+    <div class="splash-logo-wrap">
+      <svg class="splash-emblem" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="37" fill="none" stroke="#1AABAA" stroke-width="2"/>
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#E8B84B" stroke-width="1" stroke-dasharray="5 3"/>
+        <polygon points="40,12 52,26 68,30 56,42 59,58 40,50 21,58 24,42 12,30 28,26" fill="none" stroke="#1AABAA" stroke-width="1.5"/>
+        <circle cx="40" cy="40" r="9" fill="#1AABAA" opacity="0.85"/>
+        <circle cx="36.5" cy="36.5" r="3" fill="white" opacity="0.35"/>
+      </svg>
+      <div class="gundi-wordmark">GUNDI</div>
+      <div class="gundi-sub">Cards · The Ultimate Edition</div>
+    </div>
+
+    <div class="splash-divider"></div>
+    <p class="splash-tagline">Three editions. 75 cards. 1,500+ words. Uganda's wildest party game — now with Africa's folklore, safari & soul.</p>
+
+    <div class="edition-picker">
+      <div class="edition-card pearl" onclick="selectEdition('pearl')">
+        <div class="edition-icon">🦤</div>
+        <div class="edition-info">
+          <div class="edition-name">The Pearl Edition</div>
+          <div class="edition-desc">Ugandan life, culture & everything in between</div>
+        </div>
+        <div class="edition-arrow">›</div>
+      </div>
+      <div class="edition-card safari" onclick="selectEdition('safari')">
+        <div class="edition-icon">🦁</div>
+        <div class="edition-info">
+          <div class="edition-name">Safari Edition</div>
+          <div class="edition-desc">Savannah, wildlife & East African communities</div>
+        </div>
+        <div class="edition-arrow">›</div>
+      </div>
+      <div class="edition-card folk" onclick="selectEdition('folk')">
+        <div class="edition-icon">🕷️</div>
+        <div class="edition-info">
+          <div class="edition-name">Folk Edition</div>
+          <div class="edition-desc">African folklore, legends, slang & chop life vibes</div>
+        </div>
+        <div class="edition-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="splash-footer-links">
+      <button class="splash-link" onclick="showScreen('howto')">How to Play</button>
+      <button class="splash-link" onclick="showScreen('leaderboard')">🏆 Leaderboard</button>
+    </div>
+
+    <div style="margin-top:2rem;opacity:0.4;animation:fadeUp 0.6s 1.2s both;">
+      <svg width="80" height="18" viewBox="0 0 100 18" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="14" font-family="Nunito,sans-serif" font-weight="900" font-size="13" fill="#1AABAA" letter-spacing="2.5">UTALii</text>
+        <text x="66" y="15" font-family="Nunito,sans-serif" font-size="7" fill="#E8B84B" letter-spacing="1">Creative</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     HOW TO PLAY
+     ============================================================ -->
+<div id="howto" class="screen">
+  <div class="top-bar">
+    <button class="btn-icon" onclick="showScreen('splash')">←</button>
+    <span class="top-bar-title">How to Play</span>
+    <div style="width:38px;"></div>
+  </div>
+  <div id="howto" class="screen" style="display:contents;"><!-- inner --></div>
+  <div id="howto-body" style="overflow-y:auto;flex:1;">
+  <div class="howto-inner">
+    <div class="howto-hero">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">🃏</div>
+      <div class="howto-title">Playing GUNDI</div>
+      <div style="font-size:0.82rem;color:var(--text-muted);">The ultimate African word-guessing experience</div>
+    </div>
+    <div class="howto-steps">
+      <div class="step-card"><div class="step-badge">1</div><div class="step-body"><strong>Pick an Edition</strong> — Pearl 🦤 for Uganda vibes, Safari 🦁 for savannah & wildlife, Folk 🕷️ for legends & street slang.</div></div>
+      <div class="step-card"><div class="step-badge">2</div><div class="step-body"><strong>Set Up Teams</strong> — 2 to 6 teams. Name them whatever. Trash talk encouraged.</div></div>
+      <div class="step-card"><div class="step-badge">3</div><div class="step-body"><strong>Choose Difficulty</strong> — Easy (common words), Medium (mixed bag), Hard (only the real ones know).</div></div>
+      <div class="step-card"><div class="step-badge">4</div><div class="step-body"><strong>Set the Timer</strong> — 30, 60, or 90 seconds per turn. The clue-giver sees the card. No spelling out the word!</div></div>
+      <div class="step-card"><div class="step-badge">5</div><div class="step-body"><strong>Tap to Score</strong> — Tap a word when your team guesses it. Tap again to skip. Tap a third time to undo.</div></div>
+      <div class="step-card"><div class="step-badge">6</div><div class="step-body"><strong>Gold words</strong> ⭐ are <span class="tip-highlight">highlighted bonus words</span> — they're harder but score the same. Brag rights included.</div></div>
+      <div class="step-card"><div class="step-badge">7</div><div class="step-body"><strong>Submit Scores</strong> — When you finish, submit your team to the <strong>GUNDI Leaderboard</strong> for the ultimate showdown.</div></div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-title">💡 House Rules (Optional)</div>
+      <div class="tip-body">You can use actions, sounds, accents — anything except spelling or saying the exact word. The clue-giver may <span class="tip-highlight">pass</span> and come back to a word if time allows.</div>
+    </div>
+    <button class="btn-back-play" onclick="showScreen('splash')">← Back to Editions</button>
+    <div style="height:1rem;"></div>
+  </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SETUP SCREEN
+     ============================================================ -->
+<div id="setup" class="screen">
+  <div class="top-bar">
+    <button class="btn-icon" onclick="showScreen('splash')">←</button>
+    <span class="top-bar-title">Game Setup</span>
+    <div style="width:38px;"></div>
+  </div>
+  <div style="overflow-y:auto;flex:1;">
+  <div class="setup-inner">
+
+    <div class="setup-edition-badge" id="setupEditionBadge">
+      <div class="setup-edition-icon" id="setupEditionIcon">🦤</div>
+      <div>
+        <div class="setup-edition-label">Playing</div>
+        <div class="setup-edition-name" id="setupEditionName">The Pearl Edition</div>
+      </div>
+    </div>
+
+    <!-- Teams -->
+    <div class="setup-section">
+      <div class="setup-section-label">Teams (2–6)</div>
+      <div id="teamsWrap">
+        <div class="team-row"><div class="team-color-dot" style="background:#FF6B6B;"></div><input type="text" class="team-input team-name" placeholder="Team Nile 🌊" maxlength="20"></div>
+        <div class="team-row"><div class="team-color-dot" style="background:#4ECDC4;"></div><input type="text" class="team-input team-name" placeholder="Team Cranes 🦤" maxlength="20"></div>
+      </div>
+      <button class="btn-add-team" onclick="addTeamRow()">+ Add Team</button>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="setup-section">
+      <div class="setup-section-label">Difficulty</div>
+      <div class="option-grid">
+        <div class="option-pill diff-easy selected" onclick="pickDiff('easy',this)">🟢 Easy</div>
+        <div class="option-pill diff-medium" onclick="pickDiff('medium',this)">🟡 Medium</div>
+        <div class="option-pill diff-hard" onclick="pickDiff('hard',this)">🔴 Hard</div>
+      </div>
+      <div class="diff-desc" id="diffDesc">Easy: everyday words that anyone can guess. Great for mixed groups.</div>
+    </div>
+
+    <!-- Cards per game -->
+    <div class="setup-section">
+      <div class="setup-section-label">Cards per Game</div>
+      <div class="option-grid">
+        <div class="option-pill selected" onclick="pickCards(5,this)">5 cards</div>
+        <div class="option-pill" onclick="pickCards(10,this)">10 cards</div>
+        <div class="option-pill" onclick="pickCards(15,this)">15 cards</div>
+        <div class="option-pill" onclick="pickCards(25,this)">Full Deck</div>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="setup-section">
+      <div class="setup-section-label">Timer per Turn</div>
+      <div class="option-grid">
+        <div class="option-pill" onclick="pickTimer(30,this)">30s</div>
+        <div class="option-pill selected" onclick="pickTimer(60,this)">60s</div>
+        <div class="option-pill" onclick="pickTimer(90,this)">90s</div>
+      </div>
+    </div>
+
+    <button class="btn-start pearl" id="startBtn" onclick="startGame()">🎲 Start Game!</button>
+    <div style="height:1rem;"></div>
+  </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     GAME SCREEN
+     ============================================================ -->
+<div id="game" class="screen">
+  <div class="game-layout">
+    <div class="game-header">
+      <button class="btn-icon" onclick="confirmQuit()">✕</button>
+      <div class="game-header-center">
+        <div class="game-edition-pill pearl" id="gameEditionPill">🦤 Pearl Edition</div>
+        <div class="game-card-label" id="gameCardLabel">Card 1 of 5</div>
+      </div>
+      <button class="btn-icon" onclick="togglePause()" id="pauseBtn">⏸</button>
+    </div>
+
+    <div class="progress-bar-wrap"><div class="progress-bar-fill pearl" id="progressBar" style="width:0%"></div></div>
+
+    <div class="score-bar" id="scoreBar"></div>
+
+    <!-- Waiting pane -->
+    <div class="waiting-pane" id="waitingPane">
+      <div class="waiting-emoji" id="waitEmoji">🥁</div>
+      <div class="waiting-title" id="waitTitle">Ready to Go!</div>
+      <div class="waiting-sub" id="waitSub">Pass the device. The clue-giver should be the only one who sees the card.</div>
+      <div class="score-bubble" id="scoreBubble" style="display:none;">
+        <div class="score-bubble-num" id="scoreBubbleNum">0</div>
+        <div class="score-bubble-label">Words Scored This Turn</div>
+      </div>
+      <button class="btn-begin pearl" id="beginBtn" onclick="startTurn()">🎯 Begin Turn</button>
+    </div>
+
+    <!-- Play zone -->
+    <div class="play-zone hidden" id="playZone">
+      <div class="turn-header">
+        <div class="turn-who">Now Playing</div>
+        <div class="turn-team-name" id="turnTeamName">Team Nile</div>
+      </div>
+
+      <div class="timer-ring-wrap" id="timerWrap">
+        <svg class="timer-svg" viewBox="0 0 84 84">
+          <circle class="timer-track" cx="42" cy="42" r="37"/>
+          <circle class="timer-fill pearl" id="timerFill" cx="42" cy="42" r="37" style="stroke:var(--pearl-primary);"/>
+        </svg>
+        <div class="timer-inner"><div class="timer-digits" id="timerDigits">60</div></div>
+      </div>
+
+      <div class="game-card" id="gameCard">
+        <div class="card-header">
+          <div class="card-round-tag pearl" id="cardTag">Card 1</div>
+          <div class="card-diff-tag diff-tag-easy" id="cardDiffTag">Easy</div>
+        </div>
+        <div class="words-grid" id="wordsGrid"></div>
+        <div class="card-actions">
+          <button class="btn-end" onclick="endTurn()">⏱ End Turn</button>
+          <button class="btn-next pearl" id="nextCardBtn" onclick="nextCard()">Next Card →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     RESULTS SCREEN
+     ============================================================ -->
+<div id="results" class="screen">
+  <div class="top-bar">
+    <button class="btn-icon" onclick="showScreen('splash')">🏠</button>
+    <span class="top-bar-title">Game Over!</span>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="results-inner">
+    <div class="results-winner-card">
+      <div class="winner-glow-bg" id="winnerGlowBg"></div>
+      <div class="winner-trophy">🏆</div>
+      <div class="winner-label">Champion</div>
+      <div class="winner-team-name" id="winnerTeamName">Team Nile</div>
+      <div class="winner-title-tag" id="winnerTitleTag">Lord of the Rolex</div>
+    </div>
+
+    <ul class="results-podium" id="resultsPodium"></ul>
+
+    <div class="results-actions">
+      <button class="btn-results primary pearl" id="playAgainBtn" onclick="restartGame()">🔄 Play Again</button>
+      <button class="btn-results secondary" onclick="showScreen('setup')">Change Settings</button>
+      <button class="btn-results secondary" onclick="showScreen('splash')">🏠 Main Menu</button>
+    </div>
+
+    <div class="leaderboard-invite">
+      <div class="lb-invite-icon">🏆</div>
+      <div>
+        <div class="lb-invite-title">Add to the GUNDI Leaderboard!</div>
+        <div class="lb-invite-sub">Submit your winning team's score and challenge other crews to beat you. Share the leaderboard link — let the showdown begin.</div>
+        <button class="btn-lb-submit" onclick="openLbModal()">Submit Score →</button>
+      </div>
+    </div>
+    <div style="height:1rem;"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LEADERBOARD SCREEN
+     ============================================================ -->
+<div id="leaderboard" class="screen">
+  <div class="top-bar">
+    <button class="btn-icon" onclick="showScreen('splash')">←</button>
+    <span class="top-bar-title">GUNDI Leaderboard</span>
+    <button class="btn-icon" onclick="shareLb()" title="Share">↑</button>
+  </div>
+  <div class="lb-inner">
+    <div class="lb-hero">
+      <div style="font-size:2.2rem;margin-bottom:0.4rem;">🏆</div>
+      <div class="lb-title">The Ultimate Showdown</div>
+      <div class="lb-sub">Top crews across all three editions. Think you can beat them?</div>
+    </div>
+
+    <div class="lb-filter">
+      <div class="lb-filter-pill active" onclick="filterLb('all',this)">All Editions</div>
+      <div class="lb-filter-pill" onclick="filterLb('pearl',this)">🦤 Pearl</div>
+      <div class="lb-filter-pill" onclick="filterLb('safari',this)">🦁 Safari</div>
+      <div class="lb-filter-pill" onclick="filterLb('folk',this)">🕷️ Folk</div>
+    </div>
+
+    <div class="lb-table" id="lbTable">
+      <div class="lb-empty">
+        <div class="lb-empty-icon">🎯</div>
+        <div class="lb-empty-text">No scores yet!<br>Play a game and be the first to claim the throne.</div>
+      </div>
+    </div>
+
+    <div class="lb-challenge-banner">
+      <div class="lb-challenge-title">🎤 Issue a Challenge!</div>
+      <div class="lb-challenge-sub">See someone on the leaderboard? DM them. Tag them. Show up at their hangout. The GUNDI showdown is real — no screens needed, just courage.</div>
+      <button class="btn-share-lb" onclick="shareLb()">📲 Share Leaderboard</button>
+    </div>
+    <div style="height:1rem;"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LEADERBOARD MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="lbModal">
+  <div class="modal-card">
+    <div class="modal-title">🏆 Submit to Leaderboard</div>
+    <div class="modal-sub" id="modalSub">Your team crushed it. Now make it official. Enter a crew name to put on the board.</div>
+    <input type="text" class="modal-input" id="lbCrewInput" placeholder="Enter crew/team name..." maxlength="24">
+    <input type="text" class="modal-input" id="lbLocationInput" placeholder="Your city or hangout spot..." maxlength="30">
+    <div class="modal-actions">
+      <button class="btn-modal cancel" onclick="closeLbModal()">Cancel</button>
+      <button class="btn-modal confirm" onclick="submitToLb()">Submit 🎯</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CARD DATA — THREE EDITIONS, DIFFICULTY LEVELS
+// ═══════════════════════════════════════════════════════════
+
+const EDITIONS = {
+
+  // ─── PEARL EDITION ─────────────────────────────────────
+  pearl: {
+    name: "The Pearl Edition", icon: "🦤", color: "pearl",
+    primary: "#1AABAA", glow: "rgba(26,171,170,0.3)",
+    cards: [
+      { easy:["Breakfast","Jeans","House party","Charger","Vaccine","Passport","Basketball"],  medium:["Photography Studio","Madagascar","Lockdown","Nomadic people"], hard:["Uganda Revenue Authority","Mulago Hospital","Constipation"], bold:[0,5] },
+      { easy:["Palm Trees","Sweet potatoes","Camera","Traffic","Porridge","Yams","India","YouTube"], medium:["Fashion Show","Millenial","Content Creation","Lunch break","Embassy","Pollution","Highlighter","Bathing soap","Garage"], hard:["Uganda National Bureau of Standards","The Pearl of Africa"], bold:[0,10], boldWords:["Uganda National Bureau of Standards","Matatu"] },
+      { easy:["Sunshine","Candle","Uniform","Football","Bedroom","Blanket","Emojis"], medium:["High Heels","South Sudan","Ghee","Carpool","Lion","Brown Bread","Voltage","Drinking Water","Sushi","Password"], hard:["Uganda Wildlife Authority","Joshua Cheptegei","Crested Crane","Slave trade","Tesla","Kindergarten","Insect"], bold:[0,8] },
+      { easy:["Microwave","Africa","Doctor","Anime","Television","Makeup","Bath tub"], medium:["Film director","Earrings","Un-employment","Airport","Carpet","Bee Hive","Fellowship","Volcano","Dentist","Covid-19"], hard:["Uganda Tourism Board","Elon Musk","Testosterone"], bold:[2,9] },
+      { easy:["Christmas","Rainbow","Grass","Bulb","Lawyer","Carpenter"], medium:["ATM Card","Map","Musician","Youth","Politics","Live-stream","Financial Literacy","China","Lingala","Bubble Gum","Report Card"], hard:["Bunyoro-Kitara Kingdom","Uganda Martyrs Day","Presidential Advisor","Public Holiday"], bold:[0,3] },
+      { easy:["Bananas","Puppies","Rice","Hotel","Kittens","Village","Pillow case"], medium:["Email Address","Pregnant","Scientist","Bachelorette","Monkey","Netflix and chill","Frying pan","Workshop","Vacation"], hard:["Buganda Kingdom","The Budo League","Vladimir Putin","Malakwang","Law Abiding Citizen"], bold:[0,3] },
+      { easy:["Drums","Eggs","Memes","Spear","Valentine's Day","Swimming Pool"], medium:["Sipi Falls","Elephants","Parliament","Diaspora","Arabica Coffee","Satellite","Mirror Selfie","Insomnia","Screen-time"], hard:["Namboole Stadium","Rihana","Eshabwe","Slay Queen","Donald Trump","Bottle-top"], bold:[0,5] },
+      { easy:["Flowers","Friends","Restaurant","Fridge","Cookies","Agriculture","Viral Video"], medium:["Dark Chocolate","Bungee Jumping","Gardening","Casava","Pizza","Face mask","Cement"], hard:["Uganda Cranes","Namugongo Shrine","Malewa","Swahili","Constipation","Muzungu","Enemies"], bold:[0,3] },
+      { easy:["Black Tea","Fanta","Bible","Braids","Cake","Butterfly","Cartoons"], medium:["TikTok","Tiles","Minerals","School Fees","Gen Z","Retirement","Vanilla Ice-cream","Rwanda","Hunting","Sibling Rivalry"], hard:["Civil Aviation Authority of Uganda","Non-Government Organisation","Waist trainer","Jinja Metropolitan Area"], bold:[0,4] },
+      { easy:["Rice and Beans","Cocktails","Tilapia","Dog","Farming","School bag","Airtime"], medium:["Rift valley","Malaria","Fertile soil","Bantu","Floods","Boxing Day","Polio","Egypt"], hard:["Nyero Rock Paintings","Kampala Capital City Authority","Kikosi Maalum","Apple Cider Vinegar","Kasubi Tombs","Super Strikers"], bold:[0,3] },
+      { easy:["Kenya","Cat","Black Tea","Pencil","Algebra","Crickets"], medium:["Juba","Vegetation","Smuggling","Lagos","Gorillos","Volcanic Mountains","White-board"], hard:["The Uganda Martyrs","Okot p'Bitek","Black Panther","Heat-wave","Café Javas","Batoro","Kabaka","Protestant missionaries"], bold:[0,4] },
+      { easy:["Rain","Dubai","WiFi Network","Social Media","Mining","Microphone"], medium:["Chapati","Democratic Republic of Congo","Marriage","Swamp","Riham Cola","Ukraine","Osmosis","Volunteer","Corruption","Jack-fruit","Jumia"], hard:["Rolex","Lake Bunyonyi","Olive Oil","Tree Climbing Lions"], bold:[0,5] },
+      { easy:["Frog","Peas","Cow","Folk song","Gold","Myth"], medium:["Pedestrian","Islam","Mombasa","Famine","Busoga","Bark cloth","Force","Mountain Elgon","Kagulu Rock","National Budget","Savanna vegetation"], hard:["Muchomo","Parliament","House Wife","Idi Amin"], bold:[0,3] },
+      { easy:["Rainfall","Primary School","Migration","Fishermen","Soil","Traders"], medium:["Patriotism","Dodoma","Bahima","Dictatorship","Dar-es-Salaam","Climate Change","Nsenene","Ntinda","Mabira Forest","White Water Rafting"], hard:["Owino Market","Picfare Books","Milton Obote","Gipiri and Labongo","Murchinson Falls"], bold:[0,4] },
+      { easy:["Potholes","Bird Watching","Street food","Equator","Drought","Passion Fruit","Matooke"], medium:["Safe Boda","Side hustle","Egg-plant","Bantu","Charcoal stove","Nakawa Market","Gas cooker","Central African Republic","Banyankole"], hard:["Karamojong","Parte after parte","Nyege Nyege Music Festival","Uganda People's Defence"], bold:[0,3] },
+      { easy:["Pineapples","Afrobeats","Posho","Luganda","Road-side Chicken","Royco"], medium:["Mushanana","Church of Uganda","Silverback Gorillas","Mount Elgon","Hiphop Music","Karuma Falls","Kalangala","Cattle keeping"], hard:["Lugogo Cricket Oval","Fort Patiko","Entebbe International Airport","Kamuli District","Kabalagala","Namirembe Cathedral","Guava Tree"], bold:[0,3] },
+      { easy:["Lake Victoria","Mobile Money","Kanzu","Nakasero Market","Diwali"], medium:["Source of the Nile","West Nile","Uganda Waragi","Kampala Night-life","Thermos Flask","Ssese Island","Wine tasting"], hard:["Itanda Falls","Songs of Lawino","Traditional Wedding Ceremony","Old Taxi Park","Mount Rwenzori","Uganda Independence Grounds","National Social Security Fund","Lake Katwe","Mpigi District"], bold:[0,4] },
+      { easy:["Red Roses","Ground nuts","Fast food","Wrist Watch","Stand-up comedy","Nollywood"], medium:["Gomesi","Soroti","Cape Town","Kalo","Foreign exchange","Sugar-cane","Soursop","Inflation","Garlic and Onions","Sukumawiki","Lemon grass"], hard:["Clans and Totems","Sir Apollo Kaggwa","Wakanda forever","Semei Kakungulu"], bold:[0,3] },
+      { easy:["Cabbage","Immunization","Mukono","Tomatoes","Sick-leave","CEO"], medium:["Sim-sim","Roasted maize","Population","Harare","Meat-pie","Adulting","Tailored suit","Kikomando"], hard:["Queen of Katwe","Bank of Uganda","The last king of Scotland","Kneel down","Yusuf Lule","Horn of Africa","Kintu and Nambi"], bold:[0,3] },
+      { easy:["Lipstick","Sandals","Keys","Zoo","Safari","Hiking"], medium:["Mbarara","Mandazi","Roasted pork","Big Kid Energy","Night prayer","Makerere University","Farming","Gentle parenting"], hard:["Nelson Mandela","Didier Drogba","Davido","Chinua Achebe","The Lion King"], bold:[0,3] },
+      { easy:["Cucumber","Cheese","Gym","Coca-cola","Cycling","Marathon"], medium:["Treadmill","Trevor Noah","Kadongo Kamu","Crocodile","Bebe Cool","Sport day","Ramadan","Paper clips","Surname","Colonization","Burna boy"], hard:["Kwame Nkrumah","Jomo Kenyatta International Airport","Knitting","Corporal punishment"], bold:[0,3] },
+      { easy:["Bicycle","Ludo","Pajamas","House plant","Hostel","Diapers"], medium:["Award Show","Prison","Sharpener","Golf tournament","African proverb","Photosynthesis","Day Dream","Slum","Nightmare","Chlorophyll"], hard:["Uganda National Examination Board","Oxygen tank","The Vatican","James Bond","Find X"], bold:[0,3] },
+      { easy:["Download","Sun dress","Sandy beach","Cappuccino","Oats","Bluetooth"], medium:["Carbon-dioxide","Palettes","Phone screen","Child lock","Corn flakes","DJ","Buffet","Necklace","Salt shaker","Cockroach","Picnic basket","Eye contact","Leaves"], hard:["Slow living","Public transport"], bold:[0,2] },
+      { easy:["Library","Board games","Moonlight","Chess","Newspapers","Milkshake"], medium:["Busia","Tacos","Colgate Toothpaste","Zebra crossing","Bribes","Giant jenga","Scented Candles","Polythene bags","Blender","Receipt","Barbie doll"], hard:["Oprah Winfrey","Lupita Nyongo","Tubayo Market Day","Bushera"], bold:[0,3] },
+      { easy:["Track and field","Shoe Polish","Chemistry","Mathematics","Elevator","Plantain"], medium:["World Cup","Board Games","Baking Powder","Olympic Games","Honey comb","Private jet","Ugandan Shillings","Instagram","State House","Ambulance"], hard:["Omweso","Malwa","Kitchen knife","Coconut water","Arranged Marriage"], bold:[0,3] }
+    ]
+  },
+
+  // ─── SAFARI EDITION ─────────────────────────────────────
+  safari: {
+    name: "Safari Edition", icon: "🦁", color: "safari",
+    primary: "#E8882A", glow: "rgba(232,136,42,0.3)",
+    cards: [
+      { easy:["Lion","Elephant","Giraffe","Zebra","Safari","Savannah","Sunset"], medium:["Acacia tree","Migration","Watering hole","Pride","Savanna grass","East Africa"], hard:["Masai Mara","Serengeti","Great Migration"], boldWords:["Great Migration","Masai Mara"] },
+      { easy:["Hippo","Rhino","Crocodile","Buffalo","Antelope","Wildebeest"], medium:["Big Five","Game drive","Poaching","Ranger","Conservation","National Park"], hard:["Ngorongoro Crater","Tsavo National Park","Wildlife conservancy"], boldWords:["Big Five","Poaching"] },
+      { easy:["Cheetah","Leopard","Hyena","Wild dog","Jackal","Vulture"], medium:["Predator","Prey","Hunt","Camouflage","Territory","Pack"], hard:["Carnivore","Apex predator","Food chain"], boldWords:["Apex predator","Carnivore"] },
+      { easy:["Sunrise","Baobab","Red soil","Dust storm","Acacia","Thorns","Termite mound"], medium:["Dry season","Rainy season","Water hole","Herd","Grassland","Bush"], hard:["Equatorial climate","Semi-arid","Savanna biome"], boldWords:["Baobab","Savanna biome"] },
+      { easy:["Maasai","Samburu","Turkana","Tribe","Warrior","Cattle","Beads"], medium:["Pastoral community","Nomadic herder","Cultural dress","Age set","Circumcision rites","Jumping ceremony"], hard:["Moran warrior","Eunoto ceremony","Maasai Mara community"], boldWords:["Moran warrior","Eunoto ceremony"] },
+      { easy:["Elephant trunk","Tusks","Ivory","Herd","Matriarch","Baby elephant"], medium:["Memory","Mourning","Communication","Infrasound","Poaching crisis","Orphan"], hard:["Amboseli National Park","Elephant corridors","Anti-poaching unit"], boldWords:["Amboseli National Park","Matriarch"] },
+      { easy:["Flamingo","Pelican","Eagle","Ostrich","Heron","Stork","Kingfisher"], medium:["Bird watching","Migration route","Lake Nakuru","Shoebill stork","Wetlands"], hard:["Endemism","Birding safari","East African Rift birding"], boldWords:["Shoebill stork","Lake Nakuru"] },
+      { easy:["Gorilla","Chimpanzee","Baboon","Colobus monkey","Vervet","Mandrill"], medium:["Primate tracking","Bwindi Forest","Habituation","Knuckle walking","Silverback"], hard:["Mountain gorilla","Gorilla trekking permit","Dian Fossey"], boldWords:["Dian Fossey","Mountain gorilla"] },
+      { easy:["Nile","Victoria","Tanganyika","Malawi","River delta","Waterfall"], medium:["Source of the Nile","Rift Valley lakes","Freshwater fish","Papyrus swamp","Fishing community"], hard:["Lake Chad basin","Great Rift Valley","Cichlid fish species"], boldWords:["Great Rift Valley","Source of the Nile"] },
+      { easy:["Maize","Sorghum","Millet","Cassava","Groundnut","Cowpeas","Plantain"], medium:["Subsistence farming","Rain-fed agriculture","East African staple","Market day","Rural village"], hard:["Food sovereignty","Smallholder farmer","Agro-pastoral system"], boldWords:["Smallholder farmer","Food sovereignty"] },
+      { easy:["Tent","Campfire","Binoculars","Khaki","Bush hat","Compass","Canteen"], medium:["Safari guide","Bush walk","Tracking","Game reserve","Sundown drinks","Bush dinner"], hard:["Luxury tented camp","Private concession","Anti-poaching patrol"], boldWords:["Luxury tented camp","Private concession"] },
+      { easy:["Rain season","Dry spell","Thunder","Red sky","Harmattan","Drought","Flood"], medium:["El Niño","La Niña","Climate change","Desertification","Water scarcity"], hard:["Sahel region","Deforestation impact","ITCZ – Intertropical Convergence Zone"], boldWords:["ITCZ","Harmattan"] },
+      { easy:["Honey","Termite","Dung beetle","Locust","Firefly","Millipede","Weevil"], medium:["Swarm","Colony","Pollinator","Decomposer","Ecosystem service"], hard:["Entomology","Tsetse fly","Desert locust outbreak"], boldWords:["Tsetse fly","Desert locust outbreak"] },
+      { easy:["Sunset drive","Cold Tusker beer","Nyama choma","Ugali","Sukuma wiki","Matoke"], medium:["East African cuisine","Street food","Local market","Braai","Roadside kiosk"], hard:["Ubuntu hospitality","Communal eating","Farm-to-table Africa"], boldWords:["Ubuntu hospitality","Nyama choma"] },
+      { easy:["Kenyans","Tanzanians","Ugandans","Rwandans","Ethiopians","Somalis"], medium:["East African Community","Swahili coast","Colonial border","Ethnic group","Language family"], hard:["Bantu migration","Nilotic communities","Cushitic peoples"], boldWords:["Bantu migration","East African Community"] },
+      { easy:["Drums","Storytelling","Beadwork","Weaving","Dance","Song","Oral tradition"], medium:["Cultural festival","Initiation ceremony","Rite of passage","Traditional healer","Community gathering"], hard:["Griot tradition","Cultural preservation","Intangible heritage"], boldWords:["Griot tradition","Oral tradition"] },
+      { easy:["Rhino horn","Elephant ivory","Trophy hunting","Bushmeat","Wire snare","Cage"], medium:["Wildlife trafficking","CITES","Black market","Ranger patrol","GPS tracking"], hard:["Convention on Biological Diversity","Transfrontier conservation area","Community wildlife conservancy"], boldWords:["CITES","Bushmeat"] },
+      { easy:["Sand dune","Desert rose","Cactus","Oasis","Camel","Scorpion","Sahara"], medium:["Sahara Desert","Kalahari","Namib Desert","Desert nomad","Dry heat"], hard:["Desertification","Tuareg people","Trans-Saharan trade route"], boldWords:["Tuareg people","Trans-Saharan trade route"] },
+      { easy:["Mango","Papaya","Pineapple","Passion fruit","Tamarind","Jackfruit","Guava"], medium:["Tropical fruit","Fruit bat","Pollination","Orchard","Agro-forestry"], hard:["Biodiversity corridor","Ethnobotany","Indigenous food system"], boldWords:["Ethnobotany","Biodiversity corridor"] },
+      { easy:["Mud hut","Thatched roof","Boma","Kraal","Granary","Well","Village square"], medium:["Traditional architecture","Rondavel","Compound","Communal living","Chief's palace"], hard:["Vernacular architecture","Adobe construction","Living heritage site"], boldWords:["Vernacular architecture","Rondavel"] },
+      { easy:["Rainbow","Double rainbow","Storm cloud","Lightning","Morning mist","Dew drops"], medium:["Microclimate","Savanna storms","Humidity","Cloud formation","Weather prediction"], hard:["Cumulonimbus","African meteorology","Pastoral weather knowledge"], boldWords:["Cumulonimbus","Pastoral weather knowledge"] },
+      { easy:["Poacher","Ranger","Warden","Tourist","Guide","Tracker","Volunteer"], medium:["Eco-tourism","Community benefit","Revenue sharing","Anti-poaching","Camera trap"], hard:["Conservation economy","Payment for ecosystem services","Human-wildlife conflict"], boldWords:["Human-wildlife conflict","Community benefit"] },
+      { easy:["Hippo pool","Crocodile bank","Lion pride","Elephant crash","Giraffe tower"], medium:["Animal collective nouns","Group behaviour","Territory marking","Dominance hierarchy"], hard:["Ethology","Social structure","Behavioural ecology"], boldWords:["Ethology","Collective nouns"] },
+      { easy:["Cape Town","Nairobi","Addis Ababa","Dar es Salaam","Kigali","Kampala","Harare"], medium:["East African capital","Safari hub","Cosmopolitan city","Diplomatic quarter","Colonial history"], hard:["Infrastructure development","Urbanisation in Africa","Primate city"], boldWords:["Primate city","Safari hub"] },
+      { easy:["Acacia fever tree","Marula tree","Sausage tree","Fig tree","Euphorbia","Thorn tree"], medium:["Tree of life","Photosynthesis","Canopy layer","Root system","Symbiosis"], hard:["Endophyte","Mycorrhiza","Carbon sequestration in savanna"], boldWords:["Carbon sequestration","Mycorrhiza"] }
+    ]
+  },
+
+  // ─── FOLK EDITION ─────────────────────────────────────────
+  folk: {
+    name: "Folk Edition", icon: "🕷️", color: "folk",
+    primary: "#C2449F", glow: "rgba(194,68,159,0.3)",
+    cards: [
+      { easy:["Spider","Web","Trickster","Story","Ghana","Wisdom","Jungle"], medium:["Anansi the spider","Folktale","West Africa","Crafty character","Oral tradition"], hard:["Ashanti folklore","Kweku Anansi","Spider god of stories"], boldWords:["Anansi the spider","Ashanti folklore"] },
+      { easy:["Lion king","Pride Rock","Circle of life","Hakuna matata","Simba","Mufasa"], medium:["African mythology","Swahili phrase","Ancestor spirit","Ubuntu","Sunrise ceremony"], hard:["Nguni cosmology","Simangaliso","Bantu mythology"], boldWords:["Hakuna matata","Ubuntu"] },
+      { easy:["Chop life","Vibe","GOAT","Slay","No cap","Lit","Flex"], medium:["Chilling","Slay queen","Hustle culture","Glow up","Main character energy"], hard:["Big mani energy","Sapa","Japa"], boldWords:["Chop life","Sapa"] },
+      { easy:["Drum","Djembe","Talking drum","Kora","Balafon","Call and response"], medium:["Rhythm","Griot musician","West African beat","Dance circle","Spirit possession"], hard:["Polyrhythm","Tonal language music","Ceremonial percussion"], boldWords:["Djembe","Griot musician"] },
+      { easy:["Mermaid","River spirit","Mami Wata","Water snake","Magic fish","Drowning legend"], medium:["River deity","Coastal mythology","Siren","Spiritual healing","Divination"], hard:["Vodun tradition","Mami Wata cult","Pan-African water spirit"], boldWords:["Mami Wata","Vodun tradition"] },
+      { easy:["Witch doctor","Healer","Herbs","Potion","Spell","Curse","Totem"], medium:["Sangoma","Traditional medicine","Ritual","Divination bones","Spirit medium"], hard:["Isangoma initiation","Ukuthwasa","Ancestor consultation"], boldWords:["Sangoma","Ukuthwasa"] },
+      { easy:["Sango","Lightning","Thunder god","Ogun","Iron","Oshun","River"], medium:["Yoruba orisha","Ifá divination","Deity worship","Sacrifice","Possession"], hard:["Yoruba cosmology","Babalawo priest","Candomblé connection"], boldWords:["Yoruba orisha","Babalawo"] },
+      { easy:["Artiste","Afrobeats","Afro pop","Concert","Stage","Crowd","Vibes"], medium:["Burna Boy","Wizkid","Davido","Tems","Rema","Amapiano"], hard:["Alte music","Highlife origins","Afrobeats global takeover"], boldWords:["Amapiano","Alte music"] },
+      { easy:["Ndovu ni kubwa","Simba","Chui","Nyoka","Bui bui","Nzi","Nchi"], medium:["Swahili proverb","East African saying","Kiswahili slang","Poa kichizi","Mambo vipi"], hard:["Kiswahili morphology","Bantu lingua franca","Code switching"], boldWords:["Mambo vipi","Bantu lingua franca"] },
+      { easy:["Ancestor","Spirit","Ritual","Shrine","Offering","Sacrifice","Prayer"], medium:["Ancestral veneration","Libation","Griot praise","Masquerade","Sacred grove"], hard:["Egúngún masquerade","Ubuntu theology","African traditional religion"], boldWords:["Egúngún masquerade","Libation"] },
+      { easy:["Juju","Charm","Magic ring","Talisman","Amulet","Cowrie shell","Gris-gris"], medium:["Protection magic","Curse breaking","Mojo bag","Black magic","Love potion"], hard:["Hoodoo tradition","Obeah","Juju medicine"], boldWords:["Obeah","Gris-gris"] },
+      { easy:["Zulu","Xhosa","Ndebele","Sotho","Tsonga","Venda","Tswana"], medium:["Click consonants","Nguni languages","Praise poetry","Izibongo","Warrior tradition"], hard:["Cape Nguni history","Mfecane wars","Shaka Zulu era"], boldWords:["Izibongo","Mfecane wars"] },
+      { easy:["Griots","Storytellers","Elders","Proverb","Riddle","Fable","Moral"], medium:["West African griot","Keeper of history","Praise singer","Oral biography","Mali empire"], hard:["Sundiata Keita legend","Djeli tradition","Mande oral literature"], boldWords:["Sundiata Keita","Djeli tradition"] },
+      { easy:["Nollywood","Movie","Actor","Drama","Storyline","Villain","Romance"], medium:["African cinema","Film industry","Lagos scene","Genevieve Nnaji","Patience Ozokwo"], hard:["New Nollywood wave","Pan-African storytelling","Afrofuturism in film"], boldWords:["Afrofuturism","New Nollywood wave"] },
+      { easy:["African time","Lateness","Excuses","Rush rush","No time","Hustle","Early morning"], medium:["Ubuntu time","Community timing","Event starts late","Cultural norm","VST – Very Soon Time"], hard:["Polychronic culture","Time perception Africa","Temporal flexibility"], boldWords:["Ubuntu time","VST"] },
+      { easy:["Bride price","Dowry","Marriage rites","Lobola","Engagement","In-laws","Celebration"], medium:["Lobola negotiation","Introduction ceremony","Kwanjula","Kotwek","Traditional wedding"], hard:["Brideprice economics","Gender discourse","Marriage anthropology"], boldWords:["Lobola","Kwanjula"] },
+      { easy:["Calabash","Mortar and pestle","Cooking stone","Clay pot","Woven basket","Gourd"], medium:["Traditional craft","Artisan","Market woman","Barter trade","Village economy"], hard:["Material culture","Craft heritage","Indigenous technology"], boldWords:["Calabash","Material culture"] },
+      { easy:["Moonlit night","Campfire story","Dark forest","Haunted tree","Old woman","Magic calabash"], medium:["Trickster tale","Moral lesson","Supernatural being","Shape shifter","Witch woman"], hard:["Liminal space in folklore","Narrative structure","Archetypal character"], boldWords:["Trickster tale","Liminal space"] },
+      { easy:["Afrobeats","Naija slang","No wahala","Shakara","Sabi","Do road","Hustle hard"], medium:["Lagos street slang","Nigerian pidgin","Yoruba code switching","Igbo proverb","Warri slang"], hard:["Nigerian English creole","Linguistic fusion","Street vernacular"], boldWords:["No wahala","Shakara"] },
+      { easy:["Kente cloth","Ankara print","Dashiki","Agbada","Kanzu","Kitenge","Bogolan"], medium:["African fashion","Fabric pattern","Tailor made","Bespoke styling","Fashion week Africa"], hard:["Adinkra symbols","Cultural textile","Fashion as language"], boldWords:["Adinkra symbols","Kente cloth"] },
+      { easy:["Riddle","Tongue twister","Counting game","Jump rope","Hide and seek","Wrestling match"], medium:["Children's folklore","Play tradition","Playground chant","Oral game","Singing game"], hard:["Ludic tradition","Play anthropology","Childhood in African culture"], boldWords:["Ludic tradition","Oral game"] },
+      { easy:["Queen Nzinga","Yaa Asantewaa","Cleopatra","Amina of Zaria","Nehanda","Makeda"], medium:["African queen","Warrior queen","Empire builder","Resistance leader","Historical woman"], hard:["Queen Nzinga resistance","Nehanda spirit medium","Anti-colonial women"], boldWords:["Queen Nzinga","Nehanda"] },
+      { easy:["Ubuntu","Harambee","Ujamaa","African dream","Pan-Africanism","Unity","Freedom"], medium:["African philosophy","Kwame Nkrumah","Julius Nyerere","Nelson Mandela","Decolonisation"], hard:["Négritude movement","African Renaissance","Steve Biko ideology"], boldWords:["Négritude","Ujamaa"] },
+      { easy:["Afrofuturism","Black Panther","Wakanda","Sci-fi Africa","Future city","Technology tribe"], medium:["African future","Tech in Africa","Digital Africa","Space Africa","Solar punk"], hard:["Octavia Butler Africa influence","African speculative fiction","Afropunk movement"], boldWords:["Afrofuturism","African speculative fiction"] },
+      { easy:["Anansi","Zomo the Rabbit","Tortoise","Hare","Elephant","Lion chief","Village fool"], medium:["Animal fable","Trickster hero","Moral character","Cunning vs strength","Humility lesson"], hard:["Pan-African animal tales","Br'er Rabbit connection","Diaspora folklore link"], boldWords:["Pan-African animal tales","Br'er Rabbit connection"] }
+    ]
+  }
+};
+
+// Boasting titles by score range
+const BOASTING_TITLES = [
+  // Low
+  ["Warming Up Champion","Baby Gundi King","Participation Trophy Holder","Junior Rolex Apprentice","Honourable Mention Royalty"],
+  // Mid
+  ["Certified Word Wizard","Seasoned Nsenene Catcher","Matooke Maestro","Swift Talker of the Savanna","Cultural Connoisseur"],
+  // High
+  ["Undisputed Gundi King","Grand Master of the Pearl","Supreme Word Sovereign","Lord of the Leaderboard","Absolute Legend — No Debate"],
+  // Perfect / near perfect
+  ["GOD TIER GUNDI ROYALTY","Omniscient Oracle of Africa","Living Encyclopedia with No Chill","Too Brilliant for This World","The Almighty GUNDI Champion — ALL RISE"]
+];
+
+const TEAM_COLORS = ["#FF6B6B","#4ECDC4","#FFE66D","#A8E6CF","#FF8B94","#C3A6FF"];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let G = {
+  edition: 'pearl',
+  difficulty: 'easy',
+  timerSecs: 60,
+  cardsPerGame: 5,
+  teams: [],
+  scores: [],
+  currentTeam: 0,
+  currentCard: 0,
+  cardOrder: [],
+  wordStates: [],
+  currentWords: [],
+  currentBoldSet: new Set(),
+  timerRemaining: 60,
+  timerInterval: null,
+  paused: false,
+  turnActive: false,
+  totalGuessedThisGame: 0,
+  lastTurnGuessed: 0,
+  audioCtx: null
+};
+
+// ═══════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('gundi_theme', isDark ? 'light' : 'dark');
+}
+(function initTheme() {
+  const saved = localStorage.getItem('gundi_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'dark' ? '🌙' : '☀️';
+})();
+
+// ═══════════════════════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  if (id === 'leaderboard') renderLeaderboard('all');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EDITION SELECTION
+// ═══════════════════════════════════════════════════════════
+function selectEdition(ed) {
+  G.edition = ed;
+  const e = EDITIONS[ed];
+
+  const badge = document.getElementById('setupEditionBadge');
+  badge.style.borderColor = `${e.primary}66`;
+  badge.style.background = `color-mix(in srgb, ${e.primary} 8%, var(--bg-card))`;
+  document.getElementById('setupEditionIcon').textContent = e.icon;
+  document.getElementById('setupEditionName').textContent = e.name;
+
+  const startBtn = document.getElementById('startBtn');
+  startBtn.className = `btn-start ${ed}`;
+
+  ['pearl','safari','folk'].forEach(cls => {
+    document.getElementById('gameEditionPill').classList.remove(cls);
+    document.getElementById('nextCardBtn').classList.remove(cls);
+    document.getElementById('progressBar').classList.remove(cls);
+    document.getElementById('beginBtn').classList.remove(cls);
+    document.querySelector('.btn-begin').classList.remove(cls);
+  });
+  document.getElementById('gameEditionPill').classList.add(ed);
+  document.getElementById('nextCardBtn').classList.add(ed);
+  document.getElementById('progressBar').classList.add(ed);
+  document.getElementById('beginBtn').classList.add(ed);
+  document.getElementById('gameEditionPill').innerHTML = `${e.icon} ${e.name}`;
+
+  document.getElementById('timerFill').style.stroke = e.primary;
+
+  showScreen('setup');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETUP HELPERS
+// ═══════════════════════════════════════════════════════════
+function addTeamRow() {
+  const wrap = document.getElementById('teamsWrap');
+  if (wrap.children.length >= 6) return;
+  const idx = wrap.children.length;
+  const placeholders = ['Team Crane 🦤','Team Rolex 🌯','Team Nsenene 🦗','Team Waragi 🥂'];
+  const row = document.createElement('div');
+  row.className = 'team-row';
+  row.innerHTML = `<div class="team-color-dot" style="background:${TEAM_COLORS[idx]};"></div>
+    <input type="text" class="team-input team-name" placeholder="${placeholders[idx-2]||'Team...'}" maxlength="20">
+    <button class="btn-remove-team" onclick="this.parentElement.remove()">✕</button>`;
+  wrap.appendChild(row);
+}
+
+const DIFF_DESCS = {
+  easy: "Easy: everyday words anyone can guess. Great for mixed groups and beginners.",
+  medium: "Medium: a mix of familiar and trickier words. The sweet spot for most groups.",
+  hard: "Hard: deep cuts, cultural knowledge required. Only the real ones know."
+};
+function pickDiff(d, el) {
+  G.difficulty = d;
+  document.querySelectorAll('.option-pill[onclick^="pickDiff"]').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('diffDesc').textContent = DIFF_DESCS[d];
+}
+function pickCards(n, el) {
+  G.cardsPerGame = n;
+  document.querySelectorAll('.option-pill[onclick^="pickCards"]').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function pickTimer(s, el) {
+  G.timerSecs = s;
+  document.querySelectorAll('.option-pill[onclick^="pickTimer"]').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ═══════════════════════════════════════════════════════════
+// START GAME
+// ═══════════════════════════════════════════════════════════
+function startGame() {
+  const inputs = document.querySelectorAll('.team-name');
+  const teams = [];
+  inputs.forEach((inp, i) => teams.push(inp.value.trim() || `Team ${i+1}`));
+  if (teams.length < 2) { alert('Please add at least 2 teams!'); return; }
+
+  G.teams = teams;
+  G.scores = new Array(teams.length).fill(0);
+  G.currentTeam = 0;
+  G.currentCard = 0;
+  G.totalGuessedThisGame = 0;
+
+  const cardCount = EDITIONS[G.edition].cards.length;
+  const available = Math.min(G.cardsPerGame, cardCount);
+  G.cardOrder = shuffle([...Array(cardCount).keys()]).slice(0, available);
+
+  showScreen('game');
+  buildScoreBar();
+  updateProgressBar();
+  showWaiting(true);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCORE BAR
+// ═══════════════════════════════════════════════════════════
+function buildScoreBar() {
+  const bar = document.getElementById('scoreBar');
+  bar.innerHTML = G.teams.map((t,i) => `
+    <div class="score-chip ${i===G.currentTeam?'active':''}" id="chip${i}" style="${i===G.currentTeam?`border-color:${EDITIONS[G.edition].primary}55;`:''}">
+      <div class="score-chip-dot" style="background:${TEAM_COLORS[i]};"></div>
+      <div class="score-chip-name">${t}</div>
+      <div class="score-chip-pts" id="pts${i}">${G.scores[i]}</div>
+    </div>`).join('');
+}
+function refreshScoreBar() {
+  G.teams.forEach((t,i) => {
+    const chip = document.getElementById(`chip${i}`);
+    if (!chip) return;
+    chip.className = `score-chip ${i===G.currentTeam?'active':''}`;
+    chip.style.borderColor = i===G.currentTeam ? `${EDITIONS[G.edition].primary}66` : '';
+    document.getElementById(`pts${i}`).textContent = G.scores[i];
+  });
+}
+
+function updateProgressBar() {
+  const pct = (G.currentCard / G.cardOrder.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════════════════════
+// WAITING PANE
+// ═══════════════════════════════════════════════════════════
+function showWaiting(isFirst) {
+  clearInterval(G.timerInterval);
+  G.turnActive = false;
+  document.getElementById('waitingPane').classList.add('visible');
+  document.getElementById('playZone').classList.add('hidden');
+
+  const e = EDITIONS[G.edition];
+  const nextTeam = G.teams[G.currentTeam];
+  const bubble = document.getElementById('scoreBubble');
+
+  if (isFirst) {
+    document.getElementById('waitEmoji').textContent = e.icon;
+    document.getElementById('waitTitle').textContent = `Welcome to ${e.name}!`;
+    document.getElementById('waitSub').textContent = `${nextTeam}, you're up first! Pass the device to the clue-giver — teammates, look away! 👀`;
+    bubble.style.display = 'none';
+  } else {
+    const guessedMsgs = G.lastTurnGuessed === 0
+      ? ["Oops... zero. The ancestors are disappointed. 💀","Next time, yea? 😅","Did you even try? 🤨"]
+      : G.lastTurnGuessed >= 6
+      ? ["MACHINE. 🔥🔥🔥","Mchokozi! 🙌","Royalty. Pure royalty. 👑"]
+      : ["Not bad at all! Keep going! 💪","Solid round! 🎯","Building momentum! 🚀"];
+    document.getElementById('waitEmoji').textContent = G.lastTurnGuessed >= 5 ? '🔥' : G.lastTurnGuessed === 0 ? '💀' : '🎯';
+    document.getElementById('waitTitle').textContent = guessedMsgs[Math.floor(Math.random()*guessedMsgs.length)];
+    document.getElementById('waitSub').textContent = `Now passing to ${nextTeam}. Pass the device — clue-giver only!`;
+    bubble.style.display = 'block';
+    document.getElementById('scoreBubbleNum').textContent = G.lastTurnGuessed;
+  }
+  document.getElementById('gameCardLabel').textContent = `Card ${G.currentCard+1} of ${G.cardOrder.length}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// TURN START / CARD LOAD
+// ═══════════════════════════════════════════════════════════
+function startTurn() {
+  if (G.currentCard >= G.cardOrder.length) { showResults(); return; }
+  document.getElementById('waitingPane').classList.remove('visible');
+  document.getElementById('playZone').classList.remove('hidden');
+  G.turnActive = true;
+  document.getElementById('turnTeamName').textContent = G.teams[G.currentTeam];
+  loadCard(G.cardOrder[G.currentCard]);
+  startTimer();
+}
+
+function buildWordPool(cardData) {
+  const pool = [];
+  const boldSet = new Set(cardData.boldWords || []);
+
+  if (G.difficulty === 'easy') {
+    pool.push(...(cardData.easy || []));
+  } else if (G.difficulty === 'medium') {
+    pool.push(...(cardData.easy || []), ...(cardData.medium || []));
+  } else {
+    pool.push(...(cardData.easy || []), ...(cardData.medium || []), ...(cardData.hard || []));
+  }
+  return { words: shuffle([...new Set(pool)]).slice(0, 14), boldSet };
+}
+
+function loadCard(cardIdx) {
+  const cardData = EDITIONS[G.edition].cards[cardIdx];
+  const { words, boldSet } = buildWordPool(cardData);
+  G.wordStates = words.map(() => 'neutral');
+  G.currentWords = words;
+  G.currentBoldSet = boldSet;
+
+  const ed = G.edition;
+  document.getElementById('cardTag').textContent = `Card ${G.currentCard+1}`;
+  document.getElementById('cardTag').className = `card-round-tag ${ed}`;
+  document.getElementById('nextCardBtn').className = `btn-next ${ed}`;
+  document.getElementById('cardDiffTag').textContent = G.difficulty.charAt(0).toUpperCase() + G.difficulty.slice(1);
+  document.getElementById('cardDiffTag').className = `card-diff-tag diff-tag-${G.difficulty}`;
+  document.getElementById('gameCardLabel').textContent = `Card ${G.currentCard+1} of ${G.cardOrder.length}`;
+
+  renderWordGrid();
+  document.getElementById('gameCard').style.animation = 'none';
+  requestAnimationFrame(() => { document.getElementById('gameCard').style.animation = 'cardSlideIn 0.4s cubic-bezier(0.34,1.4,0.64,1)'; });
+}
+
+function renderWordGrid() {
+  const grid = document.getElementById('wordsGrid');
+  const roms = ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv'];
+  grid.innerHTML = G.currentWords.map((w, i) => {
+    const isBold = G.currentBoldSet.has(w);
+    const stateClass = G.wordStates[i];
+    return `<div class="word-tile ${stateClass} ${isBold?'bold-word':''}" onclick="tapWord(${i})">
+      <span class="word-tile-num">${roms[i]||i+1}.</span>
+      <span class="word-tile-text">${w}${isBold?'<span class="bold-star">★</span>':''}</span>
+      <span class="word-tile-check">✓</span>
+    </div>`;
+  }).join('');
+}
+
+function tapWord(idx) {
+  if (!G.turnActive) return;
+  const s = G.wordStates[idx];
+  G.wordStates[idx] = s === 'neutral' ? 'guessed' : s === 'guessed' ? 'skipped' : 'neutral';
+  const tiles = document.querySelectorAll('.word-tile');
+  if (tiles[idx]) {
+    const w = G.currentWords[idx];
+    const isBold = G.currentBoldSet.has(w);
+    tiles[idx].className = `word-tile ${G.wordStates[idx]} ${isBold?'bold-word':''}`;
+    // haptic
+    if (navigator.vibrate) navigator.vibrate(30);
+    // sound
+    if (G.wordStates[idx] === 'guessed') playBeep(880, 0.08, 'sine');
+    else if (G.wordStates[idx] === 'skipped') playBeep(220, 0.06, 'sawtooth');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════════
+function startTimer() {
+  G.timerRemaining = G.timerSecs;
+  updateTimerDisplay();
+  document.getElementById('timerWrap').classList.remove('warn');
+  clearInterval(G.timerInterval);
+  G.timerInterval = setInterval(() => {
+    if (G.paused) return;
+    G.timerRemaining--;
+    updateTimerDisplay();
+    if (G.timerRemaining <= 10 && G.timerRemaining > 0) {
+      document.getElementById('timerWrap').classList.add('warn');
+      playTick();
+    }
+    if (G.timerRemaining <= 0) {
+      clearInterval(G.timerInterval);
+      playTimerEnd();
+      if (navigator.vibrate) navigator.vibrate([100,50,100,50,200]);
+      endTurn();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timerDigits').textContent = G.timerRemaining;
+  const circumference = 232;
+  const offset = circumference * (1 - G.timerRemaining / G.timerSecs);
+  document.getElementById('timerFill').style.strokeDashoffset = offset;
+}
+
+function togglePause() {
+  G.paused = !G.paused;
+  document.getElementById('pauseBtn').textContent = G.paused ? '▶' : '⏸';
+}
+
+// ═══════════════════════════════════════════════════════════
+// SOUND (Web Audio API)
+// ═══════════════════════════════════════════════════════════
+function getAudioCtx() {
+  if (!G.audioCtx) G.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return G.audioCtx;
+}
+function playBeep(freq, gain, type) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    osc.start(); osc.stop(ctx.currentTime + 0.15);
+  } catch(e){}
+}
+function playTick() {
+  try {
+    const ctx = getAudioCtx();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i/data.length);
+    const src = ctx.createBufferSource();
+    const g = ctx.createGain(); g.gain.value = 0.15;
+    src.buffer = buf; src.connect(g); g.connect(ctx.destination);
+    src.start();
+  } catch(e){}
+}
+function playTimerEnd() {
+  [523, 415, 330].forEach((f, i) => setTimeout(() => playBeep(f, 0.18, 'square'), i * 120));
+}
+function playWinFanfare() {
+  [523,659,784,1047].forEach((f, i) => setTimeout(() => playBeep(f, 0.14, 'sine'), i * 100));
+}
+
+// ═══════════════════════════════════════════════════════════
+// TURN FLOW
+// ═══════════════════════════════════════════════════════════
+function nextCard() {
+  const guessed = G.wordStates.filter(s => s === 'guessed').length;
+  G.scores[G.currentTeam] += guessed;
+  G.totalGuessedThisGame += guessed;
+  G.currentCard++;
+  refreshScoreBar();
+  updateProgressBar();
+
+  if (G.currentCard >= G.cardOrder.length) {
+    endTurn(); return;
+  }
+  loadCard(G.cardOrder[G.currentCard]);
+}
+
+function endTurn() {
+  clearInterval(G.timerInterval);
+  G.turnActive = false;
+
+  const guessed = G.wordStates.filter(s => s === 'guessed').length;
+  G.scores[G.currentTeam] += guessed;
+  G.totalGuessedThisGame += guessed;
+  G.lastTurnGuessed = guessed;
+  G.currentCard++;
+  refreshScoreBar();
+  updateProgressBar();
+
+  G.currentTeam = (G.currentTeam + 1) % G.teams.length;
+
+  if (G.currentCard >= G.cardOrder.length) { showResults(); return; }
+
+  showWaiting(false);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════════
+function showResults() {
+  showScreen('results');
+
+  const sorted = G.teams.map((t,i) => ({name:t, score:G.scores[i], color:TEAM_COLORS[i]}))
+    .sort((a,b) => b.score - a.score);
+
+  const winner = sorted[0];
+  const maxPossible = G.cardOrder.length * 14;
+  const pct = maxPossible > 0 ? winner.score / maxPossible : 0;
+  const titleIdx = pct < 0.2 ? 0 : pct < 0.5 ? 1 : pct < 0.8 ? 2 : 3;
+  const titles = BOASTING_TITLES[titleIdx];
+  const title = titles[Math.floor(Math.random() * titles.length)];
+
+  const ed = EDITIONS[G.edition];
+
+  document.getElementById('winnerTeamName').textContent = winner.name;
+  document.getElementById('winnerTitleTag').textContent = title;
+
+  const glow = document.getElementById('winnerGlowBg');
+  glow.style.background = `radial-gradient(ellipse at 50% 0%, ${ed.glow} 0%, transparent 60%)`;
+
+  const playBtn = document.getElementById('playAgainBtn');
+  playBtn.className = `btn-results primary ${G.edition}`;
+
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('resultsPodium').innerHTML = sorted.map((t,i) => `
+    <li class="podium-item ${i===0?'gold':''}">
+      <span class="podium-rank">${medals[i]||`${i+1}.`}</span>
+      <div>
+        <div class="podium-name">${t.name}</div>
+        ${i===0?`<div style="font-size:0.7rem;color:var(--gold);font-weight:700;">${title}</div>`:''}
+      </div>
+      <span class="podium-score">${t.score} pts</span>
+    </li>`).join('');
+
+  G._pendingScore = { team: winner.name, score: winner.score, edition: G.edition };
+
+  launchConfetti();
+  playWinFanfare();
+}
+
+function restartGame() {
+  G.scores = new Array(G.teams.length).fill(0);
+  G.currentTeam = 0; G.currentCard = 0; G.totalGuessedThisGame = 0;
+  const cardCount = EDITIONS[G.edition].cards.length;
+  const available = Math.min(G.cardsPerGame, cardCount);
+  G.cardOrder = shuffle([...Array(cardCount).keys()]).slice(0, available);
+  showScreen('game');
+  buildScoreBar();
+  updateProgressBar();
+  showWaiting(true);
+}
+
+function confirmQuit() {
+  if (confirm('End game and return to menu?')) {
+    clearInterval(G.timerInterval);
+    G.turnActive = false;
+    showScreen('splash');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// LEADERBOARD (localStorage)
+// ═══════════════════════════════════════════════════════════
+function getLbEntries() {
+  try { return JSON.parse(localStorage.getItem('gundi_lb') || '[]'); } catch(e) { return []; }
+}
+function saveLbEntries(entries) {
+  localStorage.setItem('gundi_lb', JSON.stringify(entries));
+}
+
+function openLbModal() {
+  if (G._pendingScore) {
+    document.getElementById('lbCrewInput').value = G._pendingScore.team;
+    const ed = EDITIONS[G._pendingScore.edition];
+    document.getElementById('modalSub').textContent = `Submitting ${G._pendingScore.score} points for the ${ed.name}. Make it legendary.`;
+  }
+  document.getElementById('lbModal').classList.add('open');
+}
+function closeLbModal() {
+  document.getElementById('lbModal').classList.remove('open');
+}
+function submitToLb() {
+  const crew = document.getElementById('lbCrewInput').value.trim() || 'Anonymous Crew';
+  const location = document.getElementById('lbLocationInput').value.trim() || 'Uganda';
+  if (!G._pendingScore) return;
+
+  const entry = {
+    crew, location,
+    score: G._pendingScore.score,
+    edition: G._pendingScore.edition,
+    date: new Date().toLocaleDateString('en-UG', {day:'numeric',month:'short',year:'numeric'})
+  };
+
+  const entries = getLbEntries();
+  entries.push(entry);
+  entries.sort((a,b) => b.score - a.score);
+  saveLbEntries(entries.slice(0, 50)); // keep top 50
+
+  closeLbModal();
+  showScreen('leaderboard');
+}
+
+let currentLbFilter = 'all';
+function filterLb(filter, el) {
+  currentLbFilter = filter;
+  document.querySelectorAll('.lb-filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderLeaderboard(filter);
+}
+
+function renderLeaderboard(filter) {
+  let entries = getLbEntries();
+  if (filter !== 'all') entries = entries.filter(e => e.edition === filter);
+
+  const table = document.getElementById('lbTable');
+  if (entries.length === 0) {
+    table.innerHTML = `<div class="lb-empty"><div class="lb-empty-icon">🎯</div><div class="lb-empty-text">No scores yet for this edition!<br>Play a game and claim the throne.</div></div>`;
+    return;
+  }
+
+  const medals = ['🥇','🥈','🥉'];
+  const edColors = { pearl: '#1AABAA', safari: '#E8882A', folk: '#C2449F' };
+
+  table.innerHTML = entries.slice(0, 20).map((e, i) => `
+    <div class="lb-row ${i===0?'top-1':i===1?'top-2':i===2?'top-3':''}">
+      <div class="lb-pos ${i<3?'medal':''}">${medals[i]||i+1}</div>
+      <div class="lb-team-info">
+        <div class="lb-team-name">${e.crew}</div>
+        <div class="lb-team-meta">
+          <span class="lb-edition-dot" style="background:${edColors[e.edition]||'#888'};"></span>
+          ${EDITIONS[e.edition]?.name || e.edition} · ${e.location} · ${e.date}
+        </div>
+      </div>
+      <div class="lb-score-col">
+        <div class="lb-score-big">${e.score}</div>
+        <div class="lb-score-label">pts</div>
+      </div>
+    </div>`).join('');
+}
+
+function shareLb() {
+  const text = `🏆 GUNDI CARDS LEADERBOARD 🏆\n\nThink you can beat these crews?\nPlay GUNDI Cards — Uganda's wildest word game!\n\n${window.location.href}\n\n#GundiCards #UtaliiCreative`;
+  if (navigator.share) {
+    navigator.share({ title: 'GUNDI Leaderboard', text, url: window.location.href }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('Leaderboard link copied! Share it wherever!'));
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════════════════════
+function launchConfetti() {
+  const ed = EDITIONS[G.edition];
+  const colors = [ed.primary, '#E8B84B', '#FFFFFF', '#FF6B6B', '#4ECDC4', '#FFE66D'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      const size = 6 + Math.random() * 9;
+      const dur = 1.8 + Math.random() * 2.2;
+      const isCircle = Math.random() > 0.4;
+      el.className = 'confetti-particle';
+      el.style.cssText = `
+        left:${Math.random()*100}vw; top:-12px;
+        width:${size}px; height:${isCircle ? size : size*0.5}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius:${isCircle?'50%':'2px'};
+        animation-duration:${dur}s;
+        animation-delay:${Math.random()*0.8}s;
+        opacity:1;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), (dur + 0.8) * 1000 + 200);
+    }, i * 30);
+  }
+}
+</script>
+</body>
+</html>
